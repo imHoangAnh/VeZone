@@ -1,0 +1,11 @@
+{
+  "name": "@vezone/features-auth",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@vezone/api-client": "0.0.1"
+  }
+}

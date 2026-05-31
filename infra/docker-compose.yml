@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: vezone-postgres
+    environment:
+      POSTGRES_DB: ${VEZONE_POSTGRES_DB:-vezone}
+      POSTGRES_USER: ${VEZONE_POSTGRES_USER:-vezone}
+      POSTGRES_PASSWORD: ${VEZONE_POSTGRES_PASSWORD:-vezone}
+    ports:
+      - "${VEZONE_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - vezone-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: vezone-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${VEZONE_MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${VEZONE_MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "${VEZONE_MINIO_API_PORT:-9000}:9000"
+      - "${VEZONE_MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - vezone-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  vezone-postgres-data:
+  vezone-minio-data:

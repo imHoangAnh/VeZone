@@ -1,0 +1,96 @@
+# Harness durable layer — each project instance generates its own data.
+harness.db
+harness.db-wal
+harness.db-shm
+
+# Rust build output for harness tooling.
+target/
+dist/
+
+# Downloaded Harness CLI binary for installed project instances.
+scripts/bin/harness-cli
+
+# Local environment files. Commit .env.example files only.
+.env
+.env.local
+.env.*.local
+src/backend/.env
+src/backend/.env.local
+src/frontend/.env
+src/frontend/.env.local
+src/frontend/.env.*.local
+
+# JavaScript dependencies and build output.
+node_modules/
+dist/
+coverage/
+
+# Backend build output.
+*.class
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Editor and IDE files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.iml
+# Logs
+*.log
+logs/
+*.pid
+# Environment files
+.env
+.env.*
+!.env.example
+!**/.env.example
+# Java / Spring Boot / Maven
+target/
+**/target/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar.tmp
+hs_err_pid*
+replay_pid*
+# Test and coverage outputs
+coverage/
+**/coverage/
+test-results/
+**/test-results/
+playwright-report/
+**/playwright-report/
+.nyc_output/
+# Node / npm / Vite
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+.vite/
+**/.vite/
+.turbo/
+.next/
+out/
+# TypeScript incremental build info
+*.tsbuildinfo
+# Local generated API clients can be regenerated
+src/frontend/packages/api-client/generated/
+# Docker and local infrastructure data
+infra/**/data/
+infra/**/.data/
+infra/postgres/data/
+infra/minio/data/
+docker-compose.override.yml
+# MinIO / S3 local artifacts
+.minio.sys/
+# Temporary files
+tmp/
+temp/
+.cache/
+**/.cache/
+# Codex / brainstorming local scratch artifacts
+.superpowers/
+work/

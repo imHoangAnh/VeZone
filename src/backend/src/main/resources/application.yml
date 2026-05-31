@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: vezone-backend
+  datasource:
+    url: ${VEZONE_DATABASE_URL:jdbc:postgresql://localhost:5432/vezone}
+    username: ${VEZONE_DATABASE_USERNAME:vezone}
+    password: ${VEZONE_DATABASE_PASSWORD:vezone}
+  jpa:
+    hibernate:
+      ddl-auto: ${VEZONE_JPA_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
+
+server:
+  port: ${VEZONE_BACKEND_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /api/openapi
+  swagger-ui:
+    path: /api/docs
+
+vezone:
+  timezone: Asia/Ho_Chi_Minh
+  identity:
+    jwt-secret: ${VEZONE_IDENTITY_JWT_SECRET:}
+    access-token-minutes: ${VEZONE_IDENTITY_ACCESS_TOKEN_MINUTES:15}
+    refresh-token-days: ${VEZONE_IDENTITY_REFRESH_TOKEN_DAYS:30}
+    bootstrap-admin-email: ${VEZONE_BOOTSTRAP_ADMIN_EMAIL:}
+    bootstrap-admin-password: ${VEZONE_BOOTSTRAP_ADMIN_PASSWORD:}
+  storage:
+    endpoint: ${VEZONE_S3_ENDPOINT:http://localhost:9000}
+    bucket: ${VEZONE_S3_BUCKET:vezone-media}
+    access-key: ${VEZONE_S3_ACCESS_KEY:minioadmin}
+    secret-key: ${VEZONE_S3_SECRET_KEY:minioadmin}
+  vnpay:
+    terminal-code: ${VEZONE_VNPAY_TERMINAL_CODE:}
+    hash-secret: ${VEZONE_VNPAY_HASH_SECRET:}
+    payment-url: ${VEZONE_VNPAY_PAYMENT_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
