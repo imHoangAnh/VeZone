@@ -1,211 +1,274 @@
-# harness-experimental
+# VeZone
 
-Turn any software repo into an agent-ready workspace.
+VeZone is an event ticketing platform for assigned-seat events in Vietnam. 
 
-`harness-experimental` is a repository-level operating harness for Claude Code,
-Codex, Cursor, and other coding agents. It gives agents the missing project
-context they need before they change code: where to start, what the product
-contract says, how risky the work is, what proof is required, and which
-decisions future agents should inherit.
+## Product Scope
 
-The app is what users touch. The harness is what agents touch.
+Customer web supports:
 
-## Why Star This Repo
+- Public event browsing and filtering.
+- Event details, showtime selection, and assigned-seat selection.
+- Login before seat holds and checkout.
+- VNPay payment redirect and return handling.
+- Order confirmation, account tickets, and cancellation requests.
 
-Star this repo if you want practical, reusable patterns for making AI-assisted
-software development more reliable, inspectable, and easier for humans to steer.
+Admin web supports:
 
-This project is exploring a simple idea:
+- Venue, seating, event, showtime, and price management.
+- Order, payment, ticket, cancellation, refund, promotion, media, RBAC, and
+  audit operations.
+- QR ticket check-in through a simple admin screen.
 
-> Coding agents do not only need better prompts. They need better repositories.
+MVP non-goals include organizer accounts, visual seat-map editing, real email
+delivery, VNPay refund API integration, external search, multi-language UI,
+multi-currency support, native mobile apps, and production-grade observability.
 
-## The Problem
+## Stack
 
-Most repos are built for humans reading code in a familiar codebase. Coding
-agents usually enter with only a chat prompt and a shallow snapshot of files.
-That leads to common failure modes:
+Backend:
 
-- The agent edits code before understanding product intent.
-- Important constraints live only in chat history or in someone's head.
-- Validation expectations are vague or discovered too late.
-- Architecture tradeoffs are repeated instead of inherited.
-- Large requests do not get broken into reviewable story-sized work.
+- Java 21
+- Spring Boot 3
+- Spring Security
+- Maven
+- PostgreSQL
+- JPA/Hibernate
+- OpenAPI through springdoc
+- VNPay for payments
+- S3-compatible storage, with MinIO locally
 
-## The Harness Approach
+Frontend:
 
-A repository starts to have a harness when it helps an agent answer practical
-engineering questions without relying only on chat history:
+- React 19
+- TypeScript
+- Vite
+- npm workspaces
+- Tailwind CSS
+- shadcn/ui and Radix primitives
+- TanStack Query as the expected server-state layer
 
-- What should I read first?
-- What type of work is this?
-- Which product contract does it affect?
-- How risky is the change?
-- What proof will show the work is done?
-- What decision or lesson should future agents inherit?
+Local infrastructure:
 
-In this repo, those answers live in:
+- Docker Compose
+- PostgreSQL
+- MinIO
 
-- `AGENTS.md` — the stable agent shim with local project notes and Harness
-  doc links.
-- `docs/HARNESS.md` — the human-agent collaboration model.
-- `docs/FEATURE_INTAKE.md` — tiny, normal, and high-risk work classification.
-- `docs/ARCHITECTURE.md` — architecture discovery and boundary rules.
-- `docs/TEST_MATRIX.md` — behavior-to-proof validation expectations.
-- `docs/stories/` — story packets and backlog items.
-- `docs/decisions/` — durable decisions and tradeoffs.
-- `docs/templates/` — reusable spec, story, decision, and validation templates.
-
-OpenAI describes this shift as an agent-first world where humans steer and
-agents execute:
-
-https://openai.com/index/harness-engineering/
-
-## Install Harness Into A Project
-
-From a target project directory, run:
-
-```bash
-curl -fsSL "https://raw.githubusercontent.com/hoangnb24/harness-experimental/main/scripts/install-harness.sh?$(date +%s)" | bash -s -- --yes
-```
-
-If the target already has `AGENTS.md`, `docs/`, or `scripts/`, choose one:
-
-```bash
-# Update an existing Harness repo without moving existing files
-curl -fsSL "https://raw.githubusercontent.com/hoangnb24/harness-experimental/main/scripts/install-harness.sh?$(date +%s)" | bash -s -- --merge --yes
-
-# Back up and replace AGENTS.md, docs/, and scripts/
-curl -fsSL "https://raw.githubusercontent.com/hoangnb24/harness-experimental/main/scripts/install-harness.sh?$(date +%s)" | bash -s -- --override --yes
-```
-
-Use `--merge` when a project already has Harness and you want to append newly
-added Harness files without moving the existing `AGENTS.md`, `docs/`, or
-`scripts/` paths into backup. Existing files stay untouched; only missing
-Harness files are created.
-
-For older Harness installs whose `AGENTS.md` still contains the full generated
-operating guide, refresh it into the small stable shim:
-
-```bash
-curl -fsSL "https://raw.githubusercontent.com/hoangnb24/harness-experimental/main/scripts/install-harness.sh?$(date +%s)" | bash -s -- --merge --refresh-agent-shim --yes
-```
-
-The refresh backs up the existing file. If it detects the old
-Harness-generated guide, it replaces it with the shim. If the file appears
-custom, it appends or updates a marked Harness block instead of overwriting the
-project's local instructions.
-
-Or install into a specific path:
-
-```bash
-curl -fsSL "https://raw.githubusercontent.com/hoangnb24/harness-experimental/main/scripts/install-harness.sh?$(date +%s)" | bash -s -- --directory /path/to/project --yes
-```
-
-Use `--dry-run` to preview changes before writing files.
-
-The installer also downloads the prebuilt Harness CLI for the current platform,
-verifies its `.sha256` checksum, and installs it at
-`scripts/bin/harness-cli`. The Rust CLI is the main Harness tool. Installed
-projects keep `scripts/harness` as the stable command path, and that entrypoint
-uses the Rust binary for normal Harness work.
-
-Harness CLI release assets are published from tags by the
-`Harness CLI Release` GitHub Actions workflow. The installer expects each
-release to include `harness-cli-<platform>` and
-`harness-cli-<platform>.sha256` assets for macOS arm64, macOS x64, Linux x64,
-and Linux arm64.
-
-## Try The Flow
-
-The fastest way to understand the harness is to inspect the tiny demo:
-
-- `docs/demo/README.md`: shows how a simple product idea becomes product docs,
-  stories, validation expectations, and decisions before implementation starts.
-
-A typical flow looks like this:
+## Repository Layout
 
 ```text
-human intent or product spec
-  -> product contract
-  -> feature intake
-  -> story packet
-  -> validation expectations
-  -> implementation work
-  -> decision or lesson captured for future agents
+.
+|-- AGENTS.md
+|-- SPEC.md
+|-- docs/
+|   |-- product/
+|   |-- stories/
+|   |-- decisions/
+|   `-- templates/
+|-- infra/
+|   |-- docker-compose.yml
+|   |-- postgres/
+|   `-- minio/
+|-- scripts/
+|   |-- harness
+|   `-- bin/harness-cli
+`-- src/
+    |-- backend/
+    `-- frontend/
 ```
 
-Implementation prompts do not go straight to code. They first pass through
-feature intake, become story-sized work when needed, and then carry both product
-validation and harness maintenance expectations.
+Backend code lives under `src/backend/src/main/java/com/vezone` and is organized
+by bounded context. Frontend code lives under `src/frontend` with two apps and
+shared packages.
+
+## Backend Architecture
+
+The backend is one Spring Boot application using modular monolith boundaries.
+It is not a Maven multi-module project in the MVP.
+
+Each bounded context should follow this shape:
+
+```text
+com.vezone.<context>/
+  domain/
+  application/
+  infrastructure/
+  api/
+```
+
+Current and planned contexts include:
+
+- `identity`: accounts, authentication, refresh tokens, roles, permissions.
+- `catalog`: venues, seating charts, events, showtimes, prices, discovery.
+- `booking`: seat holds, orders, payment deadlines, cancellations.
+- `payment`: VNPay URL creation, return/IPN handling, idempotency.
+- `ticketing`: QR ticket issuance, display, and check-in.
+- `promotion`: promo codes and discount validation.
+- `media`: event image and banner metadata backed by S3-compatible storage.
+- `audit`: admin, security, booking, payment, refund, and check-in audit logs.
+- `shared`: cross-cutting API errors, value objects, events, and utilities.
+
+Boundary rules:
+
+- Domain models are not JPA entities.
+- JPA entities live in infrastructure persistence packages.
+- Controllers do not access persistence directly.
+- Unknown input is parsed at the boundary before it reaches application or
+  domain code.
+- Backend authorization is authoritative; frontend route guards are only UX.
+
+## Frontend Architecture
+
+The frontend workspace is under `src/frontend`:
+
+```text
+src/frontend/
+  apps/
+    customer-web/
+    admin-web/
+  packages/
+    ui/
+    api-client/
+    shared/
+    features/
+      auth/
+      catalog/
+      booking/
+      payment/
+      ticketing/
+      promotion/
+      admin/
+```
+
+Apps own routing and shell composition. Feature packages own domain hooks,
+models, query keys, and workflow-specific state. `packages/ui` should stay
+generic and contain no domain business logic.
+
+## Prerequisites
+
+- Java 21
+- Maven
+- Node.js and npm
+- Docker Desktop or another Docker Compose-compatible daemon
+
+## Environment
+
+Start from the checked-in examples:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item src/backend/.env.example src/backend/.env
+Copy-Item src/frontend/.env.example src/frontend/.env
+```
+
+Important local defaults:
+
+- PostgreSQL: `localhost:5432`, database `vezone`, user `vezone`.
+- MinIO API: `http://localhost:9000`.
+- MinIO console: `http://localhost:9001`.
+- Backend API: `http://localhost:8080/api`.
+- Swagger UI: `http://localhost:8080/api/docs`.
+- Customer web: `http://localhost:5173`.
+- Admin web: `http://localhost:5174`.
+
+Set `VEZONE_IDENTITY_JWT_SECRET` to a local secret with enough entropy before
+using identity flows. VNPay variables can stay empty until payment integration
+work needs sandbox credentials.
+
+## Local Development
+
+Start local infrastructure:
+
+```powershell
+docker compose -f infra/docker-compose.yml up -d
+```
+
+Run the backend:
+
+```powershell
+mvn -f src/backend/pom.xml spring-boot:run
+```
+
+Install frontend dependencies:
+
+```powershell
+npm install --prefix src/frontend
+```
+
+Run the customer web app:
+
+```powershell
+npm run dev:customer --prefix src/frontend
+```
+
+Run the admin web app:
+
+```powershell
+npm run dev:admin --prefix src/frontend
+```
+
+## Validation
+
+Backend tests:
+
+```powershell
+mvn -f src/backend/pom.xml test
+```
+
+Frontend typecheck and build:
+
+```powershell
+npm run typecheck --prefix src/frontend
+npm run build --prefix src/frontend
+```
+
+Docker Compose configuration check:
+
+```powershell
+docker compose -f infra/docker-compose.yml config
+```
+
+The validation contract lives in `docs/product/validation.md`. Do not mark
+stories implemented unless executable proof or documented manual validation
+exists.
+
+## Harness Workflow
+
+This repo uses Harness to keep agent and human work aligned. Before substantial
+work, read:
+
+- `AGENTS.md`
+- `docs/HARNESS.md`
+- `docs/FEATURE_INTAKE.md`
+- `docs/ARCHITECTURE.md`
+- `docs/CONTEXT_RULES.md`
+
+Use the repo-local Harness entrypoint:
+
+```powershell
+scripts/harness query matrix
+scripts/harness query backlog
+scripts/harness intake --type "<type>" --summary "<summary>" --lane "<lane>"
+scripts/harness trace --summary "<summary>" --outcome "<outcome>"
+```
+
+Harness records are stored in a local SQLite database and are not the product
+source of truth. Product truth lives in `SPEC.md`, `docs/product/`,
+`docs/stories/`, `docs/decisions/`, and executable validation.
+
+## Key Docs
+
+- `SPEC.md`: original MVP product and architecture specification.
+- `docs/product/overview.md`: current product overview and success criteria.
+- `docs/product/architecture.md`: current stack and architecture contract.
+- `docs/product/api-contract.md`: REST API groups and contract notes.
+- `docs/product/workflows.md`: customer and admin workflow rules.
+- `docs/stories/backlog.md`: implementation backlog.
+- `docs/decisions/`: durable decisions and tradeoffs.
+- `docs/TRACE_SPEC.md`: expected Harness trace detail.
 
 ## Current State
 
-This repository is in Harness v0.
-
-There is no application implementation and no baked-in product specification
-yet. The current work is the reusable project harness: the file structure,
-agent operating model, feature intake process, story templates, and validation
-expectations that help humans and agents turn a future user-provided spec into
-implementation work.
-
-## Product Sources
-
-No product contract is currently defined.
-
-When a user provides a project specification, add or reference it as the input
-spec for the first buildout, then derive smaller living artifacts from it:
-
-- `docs/product/`: current product contract files, created from the spec.
-- `docs/stories/`: story packets and backlog created from selected work.
-- `docs/TEST_MATRIX.md`: behavior-to-proof control panel.
-- `docs/decisions/`: durable decisions and tradeoffs.
-
-Do not keep a project-specific spec or product breakdown in this harness until
-a real project supplies one.
-
-## Repository Structure
-
-```text
-project/
-  AGENTS.md
-  README.md
-  docs/
-    HARNESS.md
-    FEATURE_INTAKE.md
-    ARCHITECTURE.md
-    TEST_MATRIX.md
-    HARNESS_BACKLOG.md
-    product/
-    stories/
-    decisions/
-    demo/
-    templates/
-  scripts/
-    README.md
-```
-
-## Contributing
-
-This project is early and benefits most from real-world agent failure cases,
-example harness installs, docs improvements, and reusable workflow patterns.
-See `CONTRIBUTING.md` for contribution ideas.
-
-Useful contributions include:
-
-- Show how the harness works in a real project.
-- Add missing templates or improve existing ones.
-- Propose validation patterns for different stacks.
-- Share failures where an agent made the wrong change because the repo lacked
-  context.
-- Compare harness behavior across Claude Code, Codex, Cursor, and other tools.
-
-## Share
-
-If this idea resonates, please star the repo and share it with someone building
-with coding agents.
-
-Short description:
-
-> An agent-ready repo harness for Claude Code, Codex, Cursor, and other coding
-> agents: AGENTS.md, product contracts, story packets, validation matrix, and
-> decision records.
+The project has the foundation for the backend, frontend workspace, local
+infrastructure, Harness docs, product docs, and initial identity/auth/RBAC work.
+The MVP is still in active implementation; many product areas remain story
+packets or package placeholders until their implementation stories are selected.
